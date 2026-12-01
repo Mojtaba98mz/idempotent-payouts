@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: idempotent-payouts
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payouts
+    username: payouts
+    password: payouts
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: payouts-service
+      auto-offset-reset: earliest
+  mvc:
+    problemdetails:
+      enabled: true
+
+payouts:
+  kafka:
+    requested-topic: payouts.requested
+  provider:
+    latency: 50ms
+  settlement:
+    scheduler-enabled: true
+    poll-interval-ms: 1000
+    reclaim-interval-ms: 30000
+    lock-lease: 30s
+    batch-size: 50
+    max-attempts: 5
+    processing-timeout: 2m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
